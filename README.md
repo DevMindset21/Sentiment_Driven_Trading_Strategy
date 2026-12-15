@@ -1,10 +1,6 @@
 # Financial News Signal Research
 
-A daily time-series and cross-sectional factor research pipeline. It scores FNSPID financial-news headlines with a chronological logistic sentiment classifier, aligns each ticker-day signal to the next available trading session, reports information-coefficient statistics and simulates a daily dollar-neutral long/short portfolio.
-
-## Research question
-
-Does logistic headline sentiment contain information about the next US trading session's adjusted open-to-close return?
+A daily time-series and cross-sectional factor research pipeline. It scores FNSPID financial-news headlines with a chronological logistic sentiment classifier, aligns each ticker-day signal to the next available trading session, reports information-coefficient statistics, and simulates long-only and dollar-neutral portfolios.
 
 ## Method
 
@@ -53,7 +49,7 @@ python3 Sentiment_Analysis_Based_Strategy.py \
 Outputs are written under `Data/FNSPID/`:
 
 - `ticker_day_logistic_features.csv` — aggregated sentiment and headline counts.
-- `classifier_metrics.csv` — chronological labeled-headline classification metrics.
+- `classifier_metrics.csv` — Labeled-headline classification metrics.
 - `quant_metrics.csv` — four-year retrospective and year-by-year factor statistics.
 - `forward_return_labels_holdout.csv` — separate 2020–2023 ticker/date/forward-return labels, kept out of feature generation.
 - `portfolio_metrics.csv` — gross and net CAGR, total return, Sharpe, volatility, drawdown, turnover, and cost assumption.
@@ -61,7 +57,7 @@ Outputs are written under `Data/FNSPID/`:
 - `long_only_portfolio_metrics.csv` and `long_only_portfolio_daily_returns.csv` — long-only gross/net performance and daily series.
 - `Stock_news/fnspid_2004_2023_manifest.json` — source revision, requested fields, date coverage, and exact retained record count.
 
-The logistic classifier is trained locally from `Data/LabelledNewsData.csv`; no pretrained model download is required. Runtime depends mainly on the number of 2020–2023 news records.
+The logistic classifier is trained locally from `Data/LabelledNewsData.csv`.
 
 ## Data and interpretation limits
 
@@ -73,12 +69,45 @@ The logistic classifier is trained locally from `Data/LabelledNewsData.csv`; no 
 
 ## Current results (January 2020 classifier holdout; 2020–2023 retrospective signal evaluation)
 
-The classifier was trained on 8,523 labeled headlines dated 2017-11-10 through 2019-12-31 and evaluated on 947 labels dated 2020-01-01 through 2020-01-18. ROC-AUC was **0.9903**, accuracy **0.9609**, versus a majority-class baseline of **0.5037**. Treat these high figures cautiously: the labeled corpus may contain duplicates or source/style artifacts, so validate on a deduplicated independent set before making generalization claims.
+### Classifier holdout
 
-The signal evaluation covers 998 sessions from 2020–2023 and 607,718 ticker-days. Mean daily rank IC was **0.0264**, annualized rank IC IR **6.65**, Newey–West rank-IC t-statistic **12.85**, and positive rank IC share **69.34%**. Annual mean rank ICs were 0.0329 (2020), 0.0233 (2021), 0.0286 (2022), and 0.0204 (2023).
+The classifier was trained on headlines dated 2017-11-10 through 2019-12-31 and evaluated on a separate January 2020 label split.
 
-The long-only portfolio invests equally in the top signal quintile, with the remaining capital in cash. Across 998 sessions, gross total return was **82.35%**, CAGR **16.38%**, and Sharpe **0.92**. At 10 bps per traded dollar, estimated net total return was **−69.63%**, CAGR **−25.99%**, and Sharpe **−1.54**; average one-way daily turnover was **89.77%**.
+| Measure | Result |
+|---|---:|
+| Training headlines | 8,523 |
+| Holdout headlines | 947 |
+| ROC-AUC | 0.9903 |
+| Accuracy | 96.09% |
+| Majority-class accuracy baseline | 50.37% |
 
-The dollar-neutral portfolio uses fixed equal-weight top/bottom signal quintiles, 50% long and 50% short. Across 998 sessions, gross total return was **99.79%**, CAGR **19.10%**, and Sharpe **3.13**. At 10 bps per traded dollar, estimated net total return was **−67.01%**, CAGR **−24.42%**, and Sharpe **−4.94**. Average one-way daily turnover was **90.21% of NAV**; estimated cost is about 18.04 bps of NAV per average session. The zero-return cash benchmark returned **0%**.
+The classification scores are unusually high. The labeled corpus may contain duplicates or source/style artifacts; validate on an independent, deduplicated set before making generalization claims.
 
-The 2020–2023 extension is a retrospective stability check: 2020–2021 were previously designated development years, and 2022–2023 results have already been reviewed. It is not a pristine untouched four-year test. The Sharpe and return estimates remain provisional because costs, fills, short borrow, overnight exposure, and turnover are simplified. Do not present them as validated trading performance. The classifier scores are unusually high and also need an independent, deduplicated labeled set. Re-run the pipeline after data or code changes.
+### Signal evaluation
+
+| Measure | 2020–2023 retrospective evaluation |
+|---|---:|
+| Sessions | 998 |
+| Ticker-days | 607,718 |
+| Mean daily rank IC | 0.0264 |
+| Annualized rank IC IR | 6.65 |
+| Newey–West rank-IC t-statistic | 12.85 |
+| Sessions with positive rank IC | 69.34% |
+
+| Year | Mean daily rank IC |
+|---|---:|
+| 2020 | 0.0329 |
+| 2021 | 0.0233 |
+| 2022 | 0.0286 |
+| 2023 | 0.0204 |
+
+### Portfolio simulations
+
+Both portfolios use the same daily sentiment signal and next-session adjusted open-to-close returns. Estimated costs are 10 bps per traded dollar; the benchmark is cash at 0%.
+
+| Strategy | Gross total return | Gross CAGR | Gross Sharpe | Net total return | Net CAGR | Net Sharpe | Avg. one-way daily turnover |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Long-only top quintile | 82.35% | 16.38% | 0.92 | −69.63% | −25.99% | −1.54 | 89.77% |
+| Dollar-neutral top/bottom quintiles | 99.79% | 19.10% | 3.13 | −67.01% | −24.42% | −4.94 | 90.21% |
+
+The 2020–2023 evaluation is retrospective: 2020–2021 were previously development years, and 2022–2023 results have already been reviewed. It is not a pristine untouched test. Portfolio estimates are provisional because execution, short borrow, overnight exposure, and turnover are simplified. High turnover makes net performance sensitive to costs; do not present gross results as validated trading performance. Re-run the pipeline after data or code changes.
