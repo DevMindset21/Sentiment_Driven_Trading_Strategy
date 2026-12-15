@@ -15,4 +15,7 @@ env/
 .mypy_cache/
 .ruff_cache/
 
+# Large third-party source data and locally generated research outputs.
+Data/FNSPID/
+
 *.log

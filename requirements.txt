@@ -1,6 +1,5 @@
 numpy
 pandas
-matplotlib
-seaborn
-nltk
 scikit-learn
+pyarrow
+datasets
