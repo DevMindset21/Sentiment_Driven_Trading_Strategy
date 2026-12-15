@@ -53,6 +53,7 @@ python3 Sentiment_Analysis_Based_Strategy.py \
 Outputs are written under `Data/FNSPID/`:
 
 - `ticker_day_logistic_features.csv` — aggregated sentiment and headline counts.
+- `classifier_metrics.csv` — chronological labeled-headline classification metrics.
 - `quant_metrics.csv` — four-year retrospective and year-by-year factor statistics.
 - `forward_return_labels_holdout.csv` — separate 2020–2023 ticker/date/forward-return labels, kept out of feature generation.
 - `portfolio_metrics.csv` — gross and net CAGR, total return, Sharpe, volatility, drawdown, turnover, and cost assumption.
